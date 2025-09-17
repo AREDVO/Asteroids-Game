@@ -26,8 +26,6 @@ class Asteroid(CircleShape):
 
             asteroid_1 = Asteroid(self.position.x,self.position.y,new_radius)
             asteroid_2 = Asteroid(self.position.x,self.position.y,new_radius)
-            print(asteroid_1.position)
-            print(asteroid_2.position)
             asteroid_1.velocity = pygame.math.Vector2.rotate(self.velocity, new_angle) * 1.2
             asteroid_2.velocity = pygame.math.Vector2.rotate(self.velocity, -new_angle) * 1.2
 
