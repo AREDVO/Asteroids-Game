@@ -2,6 +2,7 @@ import pygame
 from constants import *
 from circleshape import CircleShape
 from shot import Bullet
+import sys
 
 
 class Player(CircleShape):
@@ -9,9 +10,20 @@ class Player(CircleShape):
         super().__init__(x, y, PLAYER_RADIUS)
         self.rotation = 0
         self.timer = 0
+        self.health = 100
+        self.start_health = 100
+        self.color = WHITE
+
+        #invulnerability variables
+        self.invulnerable = False
+        self.invul_timer = 0
+        self.invul_duration = 2000
+        self.flash_timer = 0
+        self.flash_interval = 100
 
     def draw(self, screen):
-        pygame.draw.polygon(screen, "white", self.triangle(), 2)
+        if not self.invulnerable or (pygame.time.get_ticks() - self.invul_timer) % (self.flash_interval * 2) < self.flash_interval:
+            pygame.draw.polygon(screen, self.color , self.triangle(), 2)
 
     def triangle(self):
         forward = pygame.Vector2(0, 1).rotate(self.rotation)
@@ -24,6 +36,16 @@ class Player(CircleShape):
     def update(self, dt):
         keys = pygame.key.get_pressed()
         self.timer -= dt
+
+        current_time = pygame.time.get_ticks()
+        if self.invulnerable:
+            if current_time - self.invul_timer >= self.invul_duration:
+                self.invulnerable = False
+            else:
+                if (current_time - self.invul_timer) % (self.flash_interval * 2) < self.flash_interval:
+                    self.color = self.color
+                else:
+                    self.colour = (100,100,100)
 
         if keys[pygame.K_w]:
             self.move(dt)
@@ -50,3 +72,28 @@ class Player(CircleShape):
     def move(self, dt):
         forward = pygame.Vector2(0, 1).rotate(self.rotation)
         self.position += forward * PLAYER_SPEED * dt
+
+    def take_damage(self):
+        if not self.invulnerable:
+            self.health -= 20
+            self.update_color()
+            self.start_invulerable()
+            print(self.health)
+
+        if self.health <= 0:
+            sys.exit()
+
+    def update_color(self):
+        health_ratio = (self.health / self.start_health)
+        self.color = (
+            int(self.color[0] ),
+            int(self.color[1]),
+            int(self.color[2]* health_ratio)
+        )
+
+        if self.health <= 20:
+            self.color = RED
+
+    def start_invulerable(self):
+        self.invulnerable = True
+        self.invul_timer = pygame.time.get_ticks()

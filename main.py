@@ -5,6 +5,7 @@ from player import Player
 from asteroid import Asteroid
 from asteroidfield import AsteroidField
 from shot import Bullet
+from game_elements import *
 
 
 def main():
@@ -27,6 +28,7 @@ def main():
     player = Player(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2)
 
     dt = 0
+    score_card = Score()
 
     while True:
         for event in pygame.event.get():
@@ -37,19 +39,23 @@ def main():
 
         for asteroid in asteroids:
             if asteroid.collides_with(player):
-                print("Game over!")
-                sys.exit()
+                player.take_damage()
 
         for shot in shots:
             for asteroid in asteroids:
                 if shot.collides_with(asteroid):
                     shot.kill()
                     asteroid.split()
+                    score_card.update_score(asteroid)
+                    
+        
 
         screen.fill("black")
 
         for obj in drawable:
             obj.draw(screen)
+
+        score_card.draw_score(screen)
 
         pygame.display.flip()
 
