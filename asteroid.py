@@ -8,7 +8,7 @@ class Asteroid(CircleShape):
     def __init__(self, x, y, radius):
         super().__init__(x, y, radius)
         self.point_value = 1
-
+        self.health_asteroid = False
         self.color = random.choice(constants.ASTEROID_COLORS)
 
     def draw(self, screen):
@@ -23,7 +23,6 @@ class Asteroid(CircleShape):
             self.point_value = 2
             return
         else:
-
             new_angle = random.uniform(20,50)
             new_radius = self.radius - constants.ASTEROID_MIN_RADIUS
 
@@ -31,4 +30,3 @@ class Asteroid(CircleShape):
             asteroid_2 = Asteroid(self.position.x,self.position.y,new_radius)
             asteroid_1.velocity = pygame.math.Vector2.rotate(self.velocity, new_angle) * 1.2
             asteroid_2.velocity = pygame.math.Vector2.rotate(self.velocity, -new_angle) * 1.2
-

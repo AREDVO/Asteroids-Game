@@ -12,6 +12,7 @@ class Player(CircleShape):
         self.timer = 0
         self.health = 100
         self.start_health = 100
+        self.max_health = 150
         self.color = WHITE
 
         #invulnerability variables
@@ -50,7 +51,7 @@ class Player(CircleShape):
         if keys[pygame.K_w]:
             self.move(dt)
         if keys[pygame.K_s]:
-            self.move(-dt)
+            self.move(-dt * 0.5)
         if keys[pygame.K_a]:
             self.rotate(-dt)
         if keys[pygame.K_d]:
@@ -78,7 +79,6 @@ class Player(CircleShape):
             self.health -= 20
             self.update_color()
             self.start_invulerable()
-            print(self.health)
 
         if self.health <= 0:
             sys.exit()
@@ -97,3 +97,7 @@ class Player(CircleShape):
     def start_invulerable(self):
         self.invulnerable = True
         self.invul_timer = pygame.time.get_ticks()
+
+    def heal(self):
+        self.health += 5
+        self.health = min(self.health, self.start_health)

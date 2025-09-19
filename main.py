@@ -6,7 +6,7 @@ from asteroid import Asteroid
 from asteroidfield import AsteroidField
 from shot import Bullet
 from game_elements import *
-
+from items import Health_Pack, Health_pack_spawn
 
 def main():
     pygame.init()
@@ -17,10 +17,12 @@ def main():
     drawable = pygame.sprite.Group()
     asteroids = pygame.sprite.Group()
     shots = pygame.sprite.Group()
+    health_packs = pygame.sprite.Group()
 
     Asteroid.containers = (asteroids, updatable, drawable)
     Bullet.containers = (shots, updatable, drawable)
     AsteroidField.containers = updatable
+    Health_Pack.containers = (health_packs, updatable, drawable)
     asteroid_field = AsteroidField()
 
     Player.containers = (updatable, drawable)
@@ -29,13 +31,18 @@ def main():
 
     dt = 0
     score_card = Score()
-
+    health_card = Health_card()
+  
+    health_spawner = Health_pack_spawn()
+    
     while True:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 return
 
         updatable.update(dt)
+        health_spawner.update(dt)
+        health_card.update(player, screen)
 
         for asteroid in asteroids:
             if asteroid.collides_with(player):
@@ -47,15 +54,21 @@ def main():
                     shot.kill()
                     asteroid.split()
                     score_card.update_score(asteroid)
-                    
         
+            for health_object in health_packs:
+                if shot.collides_with(health_object):
+                    shot.kill()
+                    health_object.health_pack_shot(player)
+            
 
         screen.fill("black")
 
         for obj in drawable:
             obj.draw(screen)
+        
+        score_card.draw_score(screen)        
+        health_card.draw_health(screen, player)
 
-        score_card.draw_score(screen)
 
         pygame.display.flip()
 
